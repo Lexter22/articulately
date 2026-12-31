@@ -26,6 +26,7 @@ class SessionNotifier extends StateNotifier<SessionState> {
       isComplete: false,
       badCardIds: const {},
       isRetryRound: false,
+      totalCards: _originalCards.length,
     );
   }
 
@@ -41,84 +42,60 @@ class SessionNotifier extends StateNotifier<SessionState> {
       isComplete: false,
       badCardIds: const {},
       isRetryRound: false,
+      totalCards: _originalCards.length,
     );
   }
 
   /// Swipe right — mark current card as good and advance.
   void markGood() {
-    final idx = state.currentIndex;
-    final newBadIds = Set<String>.from(state.badCardIds)
-      ..remove(_activeDeck[idx].id);
-    _advance(newBadIds, state.retryCardCount);
+    final cardId = _activeDeck[state.currentIndex].id;
+    state = state.copyWith(
+      goodCardIds: {...state.goodCardIds, cardId},
+      badCardIds: {...state.badCardIds}..remove(cardId),
+    );
+    _advance();
   }
 
   /// Swipe left — mark current card as bad and advance.
   void markBad() {
-    final idx = state.currentIndex;
-    final cardId = _activeDeck[idx].id;
-    final newBadIds = Set<String>.from(state.badCardIds)..add(cardId);
-    // Increment retryCardCount when a card is first added to badCardIds.
-    final newRetryCount = newBadIds.length > state.badCardIds.length
-        ? state.retryCardCount + 1
-        : state.retryCardCount;
-    _advance(newBadIds, newRetryCount);
-  }
-
-  void _advance(Set<String> updatedBadIds, int retryCardCount) {
-    final isLastCard = state.currentIndex >= _activeDeck.length - 1;
-
-    if (!isLastCard) {
-      // Still cards left in this round — just move forward.
-      state = state.copyWith(
-        currentIndex: state.currentIndex + 1,
-        badCardIds: updatedBadIds,
-        retryCardCount: retryCardCount,
-      );
-      return;
-    }
-
-    // Reached the end of the current deck.
-    if (updatedBadIds.isEmpty) {
-      // All cards mastered — session complete.
-      state = state.copyWith(
-        badCardIds: updatedBadIds,
-        isComplete: true,
-        retryCardCount: retryCardCount,
-      );
-      return;
-    }
-
-    // There are still bad cards — start a retry round with only those.
-    _activeDeck = _originalCards
-        .where((c) => updatedBadIds.contains(c.id))
-        .toList();
-
+    final cardId = _activeDeck[state.currentIndex].id;
+    // Count a retry only when a card is first added to badCardIds.
+    final isNewRetry = !state.badCardIds.contains(cardId);
     state = state.copyWith(
-      currentIndex: 0,
-      badCardIds: updatedBadIds,
-      isRetryRound: true,
-      isComplete: false,
-      retryCardCount: retryCardCount,
+      goodCardIds: {...state.goodCardIds}..remove(cardId),
+      badCardIds: {...state.badCardIds, cardId},
+      retryCardCount: state.retryCardCount + (isNewRetry ? 1 : 0),
     );
+    _advance();
   }
 
-  // ── Legacy nav (arrow buttons still work) ──────────────────────────────
-
-  void nextCard() {
-    if (state.currentIndex >= _activeDeck.length - 1) {
-      completeSession();
-    } else {
-      state = state.copyWith(currentIndex: state.currentIndex + 1);
-    }
-  }
+  /// Arrow button — skip the current card without rating it.
+  /// Skipped cards come back at the end of the round.
+  void nextCard() => _advance();
 
   void prevCard() {
     if (state.currentIndex == 0) return;
     state = state.copyWith(currentIndex: state.currentIndex - 1);
   }
 
-  void completeSession() {
-    state = state.copyWith(isComplete: true);
+  void _advance() {
+    if (state.currentIndex < _activeDeck.length - 1) {
+      // Still cards left in this round — just move forward.
+      state = state.copyWith(currentIndex: state.currentIndex + 1);
+      return;
+    }
+
+    if (state.remainingCount == 0) {
+      // All cards mastered — session complete.
+      state = state.copyWith(isComplete: true);
+      return;
+    }
+
+    // Replay the cards that are not marked good yet.
+    _activeDeck = _originalCards
+        .where((c) => !state.goodCardIds.contains(c.id))
+        .toList();
+    state = state.copyWith(currentIndex: 0, isRetryRound: true);
   }
 
   void resetSession() {
@@ -127,6 +104,7 @@ class SessionNotifier extends StateNotifier<SessionState> {
       currentIndex: 0,
       isComplete: false,
       badCardIds: const {},
+      goodCardIds: const {},
       isRetryRound: false,
       retryCardCount: 0,
     );

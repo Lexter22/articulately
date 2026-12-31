@@ -119,8 +119,9 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
         .read(sessionProvider.notifier)
         .startSession(difficulty, widget.categoryId, flashcardSet);
 
-    final timerNotifier = ref.read(timerProvider.notifier);
-    if (!timerNotifier.isActive) timerNotifier.start();
+    ref.read(timerProvider.notifier)
+      ..reset()
+      ..start();
 
     setState(() {
       _initialized = true;
@@ -179,14 +180,10 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
   // ── Legacy arrow nav ────────────────────────────────────────────────────
 
   void _onNext() {
-    final session = ref.read(sessionProvider);
-    final deck = ref.read(sessionProvider.notifier).activeDeck;
-    final isLast = session.currentIndex >= deck.length - 1;
-
     setState(() => _slideDirection = 1);
     ref.read(sessionProvider.notifier).nextCard();
 
-    if (isLast) {
+    if (ref.read(sessionProvider).isComplete) {
       ref.read(timerProvider.notifier).stop();
       context.go('/complete');
     }
@@ -257,7 +254,7 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
             children: [
               // Retry round banner
               if (session.isRetryRound) ...[
-                _RetryBanner(badCount: session.badCardIds.length),
+                _RetryBanner(remainingCount: session.remainingCount),
                 const SizedBox(height: AppTheme.spacing12),
               ],
               // Swipe hint labels
@@ -467,8 +464,8 @@ class _SwipeHint extends StatelessWidget {
 // ── Retry round banner ───────────────────────────────────────────────────────
 
 class _RetryBanner extends StatelessWidget {
-  final int badCount;
-  const _RetryBanner({required this.badCount});
+  final int remainingCount;
+  const _RetryBanner({required this.remainingCount});
 
   @override
   Widget build(BuildContext context) {
@@ -496,7 +493,7 @@ class _RetryBanner extends StatelessWidget {
           const SizedBox(width: AppTheme.spacing8),
           Expanded(
             child: Text(
-              'Almost there! $badCount card${badCount == 1 ? '' : 's'} to review',
+              'Almost there! $remainingCount card${remainingCount == 1 ? '' : 's'} to review',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: AppTheme.colorYellowDark,
                 fontWeight: FontWeight.w700,

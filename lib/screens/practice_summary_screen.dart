@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../models/achievement_badge.dart';
 import '../models/difficulty.dart';
-import '../providers/content_provider.dart';
 import '../providers/session_provider.dart';
 import '../providers/timer_provider.dart';
 import '../theme.dart';
@@ -22,8 +21,6 @@ class PracticeSummaryScreen extends ConsumerWidget {
     final difficulty = session.difficulty ?? Difficulty.easy;
     final categoryId = session.categoryId ?? '';
 
-    final repo = ref.read(contentRepositoryProvider);
-    final cardCountFuture = repo.getFlashcardCount(categoryId, difficulty);
     final next = nextDifficulty(difficulty);
 
     void onTryNextLevel() => context.go('/categories?difficulty=${next.name}');
@@ -97,17 +94,11 @@ class PracticeSummaryScreen extends ConsumerWidget {
                       height: 40,
                       color: AppTheme.colorBorder,
                     ),
-                    FutureBuilder<int>(
-                      future: cardCountFuture,
-                      builder: (context, snapshot) {
-                        final cardCount = snapshot.data ?? 0;
-                        return _StatItem(
-                          icon: Icons.style_rounded,
-                          iconColor: AppTheme.colorPrimary,
-                          label: 'Cards',
-                          value: '$cardCount',
-                        );
-                      },
+                    _StatItem(
+                      icon: Icons.style_rounded,
+                      iconColor: AppTheme.colorPrimary,
+                      label: 'Cards',
+                      value: '${session.totalCards}',
                     ),
                     Container(
                       width: 1,

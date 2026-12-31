@@ -7,6 +7,7 @@ import '../models/flashcard.dart';
 import '../models/preset_option.dart';
 import '../providers/content_provider.dart';
 import '../providers/session_provider.dart';
+import '../providers/timer_provider.dart';
 import '../theme.dart';
 import '../utils/deck_preparation.dart';
 
@@ -250,6 +251,7 @@ class _CardCountSelectorScreenState
 
     try {
       final difficulty = _parseDifficulty(widget.difficulty);
+      ref.read(timerProvider.notifier).reset();
       ref.read(sessionProvider.notifier).startSessionWithDeck(
             difficulty,
             widget.categoryId,

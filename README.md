@@ -58,8 +58,8 @@ After completing a session, you earn a badge based on your average time per card
 ### Session Summary
 A post-session screen shows your time, card count, difficulty level, and earned badge. From here you can try the next difficulty, retry the same set, or return home.
 
-### Offline-Ready Architecture
-The app is designed with a repository pattern that supports both remote (Supabase) and local bundled content, ensuring it works even without network connectivity.
+### Offline Practice
+After one visit with internet, the app opens and runs offline. All categories and cards are saved on the device and refreshed on the next online visit.
 
 ### Admin Panel
 An admin login and management screen for content administration.
@@ -88,7 +88,8 @@ lib/
 ├── router.dart               # go_router route definitions
 ├── theme.dart                # Design tokens, colours, typography
 ├── data/
-│   ├── content_repository.dart         # Repository pattern (remote + fallback)
+│   ├── content_repository.dart         # Supabase, with offline fallback
+│   ├── saved_content.dart              # Offline copy of all cards
 │   └── supabase_content_data_source.dart  # Supabase queries
 ├── models/
 │   ├── category.dart         # Category data model
