@@ -2,8 +2,9 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    # Midnight UTC on Sunday (0) and Friday (5)
-    - cron: '0 0 * * 0,5'
+    # Four times a day. Supabase pauses free projects with low activity over
+    # 7 days, and says a few database requests each day keep one active.
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 jobs:
@@ -32,7 +33,10 @@ jobs:
             --output response.json --write-out "%{http_code}" \
             "${BASE_URL}/rest/v1/flashcards?select=id&limit=1" \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}") || {
+            echo "::error::Could not reach Supabase. The project may be paused. Open the Supabase dashboard and resume it."
+            exit 1
+          }
 
           echo "HTTP status: ${STATUS}"
           echo "Response: $(cat response.json)"
