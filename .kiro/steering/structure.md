@@ -7,14 +7,9 @@ articulately/
 ├── lib/                # Application source code
 ├── test/               # Unit and widget tests
 ├── supabase/           # Supabase migrations and seed data
-├── assets/images/      # Static image assets
 ├── android/            # Android platform shell
 ├── ios/                # iOS platform shell
 ├── web/                # Web platform shell
-├── macos/              # macOS platform shell
-├── linux/              # Linux platform shell
-├── windows/            # Windows platform shell
-├── .agents/            # AI agent skills (Genkit, Firebase, etc.)
 ├── .kiro/              # Kiro specs and steering files
 ├── pubspec.yaml        # Dart/Flutter dependencies
 └── analysis_options.yaml

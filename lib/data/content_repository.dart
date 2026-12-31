@@ -3,7 +3,6 @@ import 'dart:async';
 import '../models/category.dart';
 import '../models/difficulty.dart';
 import '../models/flashcard.dart';
-import '../models/flashcard_set.dart';
 import 'saved_content.dart';
 import 'supabase_content_data_source.dart';
 
@@ -28,25 +27,23 @@ class ContentRepository {
     }
   }
 
-  Future<FlashcardSet?> getFlashcardSet(
+  /// Returns an empty list when the category has no cards at this level.
+  Future<List<Flashcard>> getFlashcards(
     String categoryId,
     Difficulty difficulty,
   ) async {
-    List<Flashcard> cards;
     try {
-      cards = await _dataSource.getFlashcards(
+      return await _dataSource.getFlashcards(
         categoryId: categoryId,
         difficulty: difficulty,
       );
     } catch (_) {
       final saved = await SavedContent.load();
       if (saved == null) rethrow;
-      cards = saved.flashcards
+      return saved.flashcards
           .where((c) => c.categoryId == categoryId && c.difficulty == difficulty)
           .toList();
     }
-    if (cards.isEmpty) return null;
-    return FlashcardSet(categoryId: categoryId, difficulty: difficulty, cards: cards);
   }
 
   /// Saves every card, so sets that were never opened also work offline.

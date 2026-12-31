@@ -48,10 +48,11 @@ class _PressableState extends State<Pressable>
 
   @override
   Widget build(BuildContext context) {
+    final enabled = widget.onTap != null;
     return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
+      onTapDown: enabled ? _onTapDown : null,
+      onTapUp: enabled ? _onTapUp : null,
+      onTapCancel: enabled ? _onTapCancel : null,
       child: ScaleTransition(scale: _scale, child: widget.child),
     );
   }

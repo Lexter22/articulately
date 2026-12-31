@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../models/difficulty.dart';
 import '../models/flashcard.dart';
-import '../models/flashcard_set.dart';
 import '../providers/content_provider.dart';
 import '../providers/session_provider.dart';
 import '../providers/timer_provider.dart';
@@ -43,9 +42,6 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
 
   static const double _swipeThreshold = 100.0;
 
-  Difficulty _parseDifficulty(String value) =>
-      DifficultyParsing.fromString(value);
-
   @override
   void initState() {
     super.initState();
@@ -66,7 +62,7 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
   Future<void> _initialize() async {
     if (!mounted) return;
 
-    final difficulty = _parseDifficulty(widget.difficulty);
+    final difficulty = DifficultyParsing.fromString(widget.difficulty);
 
     // If a session was already started (e.g. from CardCountSelectorScreen),
     // skip re-fetching and just start the timer.
@@ -86,9 +82,9 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
 
     final repo = ref.read(contentRepositoryProvider);
 
-    FlashcardSet? flashcardSet;
+    List<Flashcard> cards;
     try {
-      flashcardSet = await repo.getFlashcardSet(widget.categoryId, difficulty);
+      cards = await repo.getFlashcards(widget.categoryId, difficulty);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -105,7 +101,7 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
 
     if (!mounted) return;
 
-    if (flashcardSet == null || flashcardSet.cards.isEmpty) {
+    if (cards.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('No exercises available for this combination'),
@@ -117,7 +113,7 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
 
     ref
         .read(sessionProvider.notifier)
-        .startSession(difficulty, widget.categoryId, flashcardSet);
+        .startSession(difficulty, widget.categoryId, cards);
 
     ref.read(timerProvider.notifier)
       ..reset()
@@ -177,7 +173,7 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
     setState(() => _isDragging = false);
   }
 
-  // ── Legacy arrow nav ────────────────────────────────────────────────────
+  // ── Arrow nav ────────────────────────────────────────────────────
 
   void _onNext() {
     setState(() => _slideDirection = 1);
@@ -292,7 +288,7 @@ class _FlashcardScreenState extends ConsumerState<FlashcardScreen>
                       return Transform(
                         alignment: Alignment.bottomCenter,
                         transform: Matrix4.identity()
-                          ..translate(effectiveDrag, 0.0)
+                          ..translateByDouble(effectiveDrag, 0, 0, 1)
                           ..rotateZ(tiltAngle),
                         child: child,
                       );

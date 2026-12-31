@@ -120,11 +120,9 @@ class PracticeSummaryScreen extends ConsumerWidget {
                     ),
                     _StatItem(
                       icon: Icons.bolt_rounded,
-                      iconColor: _difficultyColor(difficulty),
+                      iconColor: AppTheme.difficultyColor(difficulty),
                       label: 'Level',
-                      value:
-                          difficulty.name[0].toUpperCase() +
-                          difficulty.name.substring(1),
+                      value: difficulty.label,
                     ),
                   ],
                 ),
@@ -192,17 +190,6 @@ class PracticeSummaryScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Color _difficultyColor(Difficulty d) {
-    switch (d) {
-      case Difficulty.easy:
-        return AppTheme.colorPrimary;
-      case Difficulty.medium:
-        return AppTheme.colorBlue;
-      case Difficulty.hard:
-        return AppTheme.colorCoral;
-    }
   }
 }
 

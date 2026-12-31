@@ -12,6 +12,8 @@ Difficulty nextDifficulty(Difficulty current) {
 }
 
 extension DifficultyParsing on Difficulty {
+  String get label => name[0].toUpperCase() + name.substring(1);
+
   static Difficulty fromString(String value) {
     return Difficulty.values.firstWhere(
       (d) => d.name == value,

@@ -19,9 +19,6 @@ class CategoryListScreen extends ConsumerStatefulWidget {
 class _CategoryListScreenState extends ConsumerState<CategoryListScreen> {
   String get difficulty => widget.difficulty;
 
-  Difficulty _parseDifficulty(String value) =>
-      DifficultyParsing.fromString(value);
-
   void _onCategoryTapped(
     BuildContext context,
     WidgetRef ref,
@@ -32,34 +29,17 @@ class _CategoryListScreenState extends ConsumerState<CategoryListScreen> {
     );
   }
 
-  _DifficultyBadgeStyle _badgeStyle(Difficulty diff) {
-    switch (diff) {
-      case Difficulty.easy:
-        return _DifficultyBadgeStyle(
-          label: 'Easy',
-          icon: Icons.sentiment_satisfied_alt_rounded,
-          color: AppTheme.colorPrimary,
-        );
-      case Difficulty.medium:
-        return _DifficultyBadgeStyle(
-          label: 'Medium',
-          icon: Icons.local_fire_department_rounded,
-          color: AppTheme.colorBlue,
-        );
-      case Difficulty.hard:
-        return _DifficultyBadgeStyle(
-          label: 'Hard',
-          icon: Icons.bolt_rounded,
-          color: AppTheme.colorCoral,
-        );
-    }
-  }
+  IconData _difficultyIcon(Difficulty difficulty) => switch (difficulty) {
+    Difficulty.easy => Icons.sentiment_satisfied_alt_rounded,
+    Difficulty.medium => Icons.local_fire_department_rounded,
+    Difficulty.hard => Icons.bolt_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(contentRepositoryProvider);
-    final diff = _parseDifficulty(difficulty);
-    final badge = _badgeStyle(diff);
+    final diff = DifficultyParsing.fromString(difficulty);
+    final color = AppTheme.difficultyColor(diff);
 
     return Scaffold(
       appBar: AppBar(
@@ -88,21 +68,21 @@ class _CategoryListScreenState extends ConsumerState<CategoryListScreen> {
                   vertical: AppTheme.spacing12,
                 ),
                 decoration: BoxDecoration(
-                  color: badge.color.withValues(alpha: 0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: badge.color.withValues(alpha: 0.3),
+                    color: color.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
                 child: Row(
                   children: [
-                    Icon(badge.icon, color: badge.color, size: 20),
+                    Icon(_difficultyIcon(diff), color: color, size: 20),
                     const SizedBox(width: AppTheme.spacing8),
                     Text(
-                      '${badge.label} difficulty selected',
+                      '${diff.label} difficulty selected',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: badge.color,
+                        color: color,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -190,15 +170,4 @@ class _ErrorRetry extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DifficultyBadgeStyle {
-  final String label;
-  final IconData icon;
-  final Color color;
-  const _DifficultyBadgeStyle({
-    required this.label,
-    required this.icon,
-    required this.color,
-  });
 }

@@ -94,7 +94,6 @@ lib/
 ├── models/
 │   ├── category.dart         # Category data model
 │   ├── flashcard.dart        # Flashcard data model
-│   ├── flashcard_set.dart    # Grouped flashcard collection
 │   ├── difficulty.dart       # Difficulty enum + helpers
 │   ├── session_state.dart    # Practice session state
 │   └── achievement_badge.dart # Badge tier logic

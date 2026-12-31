@@ -33,9 +33,6 @@ class _CardCountSelectorScreenState
   String? _errorMessage;
   String? _categoryName;
 
-  Difficulty _parseDifficulty(String value) =>
-      DifficultyParsing.fromString(value);
-
   @override
   void initState() {
     super.initState();
@@ -50,7 +47,7 @@ class _CardCountSelectorScreenState
 
     try {
       final repo = ref.read(contentRepositoryProvider);
-      final diff = _parseDifficulty(widget.difficulty);
+      final diff = DifficultyParsing.fromString(widget.difficulty);
 
       // Fetch categories to get the category name
       final categories = await repo.getCategories();
@@ -58,12 +55,12 @@ class _CardCountSelectorScreenState
       _categoryName = category?.name ?? widget.categoryId;
 
       // Fetch flashcards
-      final flashcardSet = await repo.getFlashcardSet(widget.categoryId, diff);
+      final cards = await repo.getFlashcards(widget.categoryId, diff);
 
       if (!mounted) return;
 
       setState(() {
-        _availableCards = flashcardSet?.cards ?? [];
+        _availableCards = cards;
         _isLoading = false;
       });
     } catch (e) {
@@ -174,7 +171,7 @@ class _CardCountSelectorScreenState
   Widget _buildSuccessState(BuildContext context) {
     final cards = _availableCards!;
     final cardCount = cards.length;
-    final diff = _parseDifficulty(widget.difficulty);
+    final diff = DifficultyParsing.fromString(widget.difficulty);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(
@@ -192,7 +189,7 @@ class _CardCountSelectorScreenState
           ),
           const SizedBox(height: AppTheme.spacing4),
           Text(
-            diff.name[0].toUpperCase() + diff.name.substring(1),
+            diff.label,
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -250,9 +247,9 @@ class _CardCountSelectorScreenState
     final trimmedDeck = prepareDeck(_availableCards!, count);
 
     try {
-      final difficulty = _parseDifficulty(widget.difficulty);
+      final difficulty = DifficultyParsing.fromString(widget.difficulty);
       ref.read(timerProvider.notifier).reset();
-      ref.read(sessionProvider.notifier).startSessionWithDeck(
+      ref.read(sessionProvider.notifier).startSession(
             difficulty,
             widget.categoryId,
             trimmedDeck,

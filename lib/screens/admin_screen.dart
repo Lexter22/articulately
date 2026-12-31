@@ -154,20 +154,9 @@ class _AdminScreenState extends State<AdminScreen> {
     }
   }
 
-  Color _difficultyColor(Difficulty d) {
-    switch (d) {
-      case Difficulty.easy:
-        return AppTheme.colorPrimary;
-      case Difficulty.medium:
-        return AppTheme.colorBlue;
-      case Difficulty.hard:
-        return AppTheme.colorCoral;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final diffColor = _difficultyColor(_selectedDifficulty);
+    final diffColor = AppTheme.difficultyColor(_selectedDifficulty);
 
     return Scaffold(
       appBar: AppBar(
@@ -233,7 +222,7 @@ class _AdminScreenState extends State<AdminScreen> {
               );
               if (confirmed != true) return;
               await _client.auth.signOut();
-              if (mounted) context.go('/');
+              if (context.mounted) context.go('/');
             },
           ),
         ],
@@ -289,7 +278,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         Row(
                           children: Difficulty.values.map((d) {
                             final selected = _selectedDifficulty == d;
-                            final color = _difficultyColor(d);
+                            final color = AppTheme.difficultyColor(d);
                             return Expanded(
                               child: GestureDetector(
                                 onTap: () {
@@ -319,8 +308,7 @@ class _AdminScreenState extends State<AdminScreen> {
                                     ),
                                   ),
                                   child: Text(
-                                    d.name[0].toUpperCase() +
-                                        d.name.substring(1),
+                                    d.label,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       color: selected
@@ -526,7 +514,7 @@ class _AdminScreenState extends State<AdminScreen> {
                               AppTheme.spacing16,
                             ),
                             itemCount: _flashcards.length,
-                            separatorBuilder: (_, __) =>
+                            separatorBuilder: (_, _) =>
                                 const SizedBox(height: AppTheme.spacing8),
                             itemBuilder: (context, index) {
                               final card = _flashcards[index];

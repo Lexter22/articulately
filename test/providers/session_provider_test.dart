@@ -16,7 +16,7 @@ List<Flashcard> _cards(int count) => List.generate(
 
 SessionNotifier _startedSession(int cardCount) =>
     SessionNotifier()
-      ..startSessionWithDeck(Difficulty.easy, 'warmups', _cards(cardCount));
+      ..startSession(Difficulty.easy, 'warmups', _cards(cardCount));
 
 void main() {
   group('skipping with Next', () {

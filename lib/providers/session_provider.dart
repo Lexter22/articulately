@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/difficulty.dart';
 import '../models/flashcard.dart';
-import '../models/flashcard_set.dart';
 import '../models/session_state.dart';
 
 class SessionNotifier extends StateNotifier<SessionState> {
@@ -15,34 +14,13 @@ class SessionNotifier extends StateNotifier<SessionState> {
 
   List<Flashcard> get activeDeck => _activeDeck;
 
-  void startSession(Difficulty difficulty, String categoryId, FlashcardSet flashcardSet) {
-    _originalCards = List.of(flashcardSet.cards);
-    _activeDeck = List.of(_originalCards);
-    state = SessionState(
-      difficulty: difficulty,
-      categoryId: categoryId,
-      currentIndex: 0,
-      elapsed: Duration.zero,
-      isComplete: false,
-      badCardIds: const {},
-      isRetryRound: false,
-      totalCards: _originalCards.length,
-    );
-  }
-
-  /// Start a session with a pre-built list of flashcards (e.g. a shuffled/trimmed deck).
-  void startSessionWithDeck(Difficulty difficulty, String categoryId, List<Flashcard> cards) {
+  void startSession(Difficulty difficulty, String categoryId, List<Flashcard> cards) {
     _originalCards = List.of(cards);
-    _activeDeck = List.of(_originalCards);
+    _activeDeck = List.of(cards);
     state = SessionState(
       difficulty: difficulty,
       categoryId: categoryId,
-      currentIndex: 0,
-      elapsed: Duration.zero,
-      isComplete: false,
-      badCardIds: const {},
-      isRetryRound: false,
-      totalCards: _originalCards.length,
+      totalCards: cards.length,
     );
   }
 

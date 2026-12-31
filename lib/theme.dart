@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'models/difficulty.dart';
+
 class AppTheme {
   // Duolingo-inspired color palette — vibrant, friendly, energetic
   static const Color colorBackground = Color(0xFFF7F7F7);
@@ -13,7 +15,6 @@ class AppTheme {
   static const Color colorCoralDark = Color(0xFFCC0000);
   static const Color colorBlue = Color(0xFF1CB0F6);
   static const Color colorBlueDark = Color(0xFF0A8FCC);
-  static const Color colorSuccess = Color(0xFF58CC02);
   static const Color colorTextPrimary = Color(0xFF3C3C3C);
   static const Color colorTextSecondary = Color(0xFF777777);
   static const Color colorTextOnColor = Color(0xFFFFFFFF);
@@ -27,6 +28,12 @@ class AppTheme {
   static const double spacing24 = 24.0;
   static const double spacing32 = 32.0;
   static const double spacing48 = 48.0;
+
+  static Color difficultyColor(Difficulty difficulty) => switch (difficulty) {
+    Difficulty.easy => colorPrimary,
+    Difficulty.medium => colorBlue,
+    Difficulty.hard => colorCoral,
+  };
 
   static ThemeData light() {
     final base = ThemeData(
@@ -73,14 +80,6 @@ class AppTheme {
           fontSize: 13,
           fontWeight: FontWeight.w500,
           color: colorTextSecondary,
-        ),
-      ),
-      cardTheme: CardThemeData(
-        color: colorSurface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: colorBorder, width: 2),
         ),
       ),
       appBarTheme: const AppBarTheme(

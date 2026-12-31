@@ -40,18 +40,18 @@ void main() {
   test('opens a set offline that was never opened online', () async {
     final repo = await reopenOffline();
 
-    final set = await repo.getFlashcardSet('snacks', Difficulty.hard);
+    final cards = await repo.getFlashcards('snacks', Difficulty.hard);
 
-    expect(set!.cards.map((c) => c.text), [
+    expect(cards.map((c) => c.text), [
       'snacks hard card 0',
       'snacks hard card 1',
     ]);
   });
 
-  test('returns null offline for a set with no cards', () async {
+  test('returns no cards offline for an empty set', () async {
     final repo = await reopenOffline();
 
-    expect(await repo.getFlashcardSet('snacks', Difficulty.easy), isNull);
+    expect(await repo.getFlashcards('snacks', Difficulty.easy), isEmpty);
   });
 
   test('reports the error when offline with nothing saved', () async {
@@ -59,7 +59,7 @@ void main() {
     final repo = ContentRepository(dataSource: source);
 
     expect(repo.getCategories(), throwsException);
-    expect(repo.getFlashcardSet('warmups', Difficulty.easy), throwsException);
+    expect(repo.getFlashcards('warmups', Difficulty.easy), throwsException);
   });
 
   test('uses the newest cards when online', () async {
@@ -69,6 +69,6 @@ void main() {
 
     final repo = ContentRepository(dataSource: source);
 
-    expect(await repo.getFlashcardSet('warmups', Difficulty.easy), isNull);
+    expect(await repo.getFlashcards('warmups', Difficulty.easy), isEmpty);
   });
 }

@@ -1,17 +1,8 @@
-import 'dart:math';
-
 import '../models/flashcard.dart';
 
-/// Shuffles the given [cards] and returns the first [count] cards.
-/// If [count] >= cards.length, returns all cards shuffled.
-/// Uses [random] for testability (dependency injection).
-List<Flashcard> prepareDeck(List<Flashcard> cards, int count, {Random? random}) {
-  if (cards.isEmpty) return [];
-
-  final shuffled = List<Flashcard>.of(cards)..shuffle(random ?? Random());
-  final trimCount = count >= cards.length ? cards.length : count;
-  return shuffled.sublist(0, trimCount);
-}
+/// Shuffles [cards] and returns the first [count], or all if there are fewer.
+List<Flashcard> prepareDeck(List<Flashcard> cards, int count) =>
+    (List.of(cards)..shuffle()).take(count).toList();
 
 /// Returns `true` when the preset option should be enabled.
 ///

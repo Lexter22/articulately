@@ -8,6 +8,7 @@ import '../models/difficulty.dart';
 import '../theme.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/difficulty_button.dart';
+import '../widgets/pressable.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -136,115 +137,75 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _RandomButton extends StatefulWidget {
+class _RandomButton extends StatelessWidget {
   final VoidCallback onTap;
   const _RandomButton({required this.onTap});
 
   @override
-  State<_RandomButton> createState() => _RandomButtonState();
-}
-
-class _RandomButtonState extends State<_RandomButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 100),
-    );
-    _scaleAnimation = Tween<double>(
-      begin: 1.0,
-      end: 0.95,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onTapDown(TapDownDetails _) => _controller.forward();
-  void _onTapUp(TapUpDetails _) {
-    _controller.reverse();
-    widget.onTap();
-  }
-
-  void _onTapCancel() => _controller.reverse();
-
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: _onTapDown,
-      onTapUp: _onTapUp,
-      onTapCancel: _onTapCancel,
-      child: ScaleTransition(
-        scale: _scaleAnimation,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            vertical: AppTheme.spacing16,
-            horizontal: AppTheme.spacing16,
+    return Pressable(
+      onTap: onTap,
+      scaleTo: 0.95,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          vertical: AppTheme.spacing16,
+          horizontal: AppTheme.spacing16,
+        ),
+        decoration: BoxDecoration(
+          color: AppTheme.colorYellow,
+          borderRadius: BorderRadius.circular(16),
+          border: const Border(
+            bottom: BorderSide(color: AppTheme.colorYellowDark, width: 4),
           ),
-          decoration: BoxDecoration(
-            color: AppTheme.colorYellow,
-            borderRadius: BorderRadius.circular(16),
-            border: const Border(
-              bottom: BorderSide(color: AppTheme.colorYellowDark, width: 4),
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.colorYellowDark.withValues(alpha: 0.4),
+              blurRadius: 0,
+              offset: const Offset(0, 4),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppTheme.colorYellowDark.withValues(alpha: 0.4),
-                blurRadius: 0,
-                offset: const Offset(0, 4),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppTheme.spacing8),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(10),
               ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppTheme.spacing8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.shuffle_rounded,
-                  color: AppTheme.colorTextPrimary,
-                  size: 26,
-                ),
+              child: const Icon(
+                Icons.shuffle_rounded,
+                color: AppTheme.colorTextPrimary,
+                size: 26,
               ),
-              const SizedBox(width: AppTheme.spacing12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Random',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppTheme.colorTextPrimary,
-                      fontWeight: FontWeight.w800,
-                    ),
+            ),
+            const SizedBox(width: AppTheme.spacing12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Random',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppTheme.colorTextPrimary,
+                    fontWeight: FontWeight.w800,
                   ),
-                  Text(
-                    'Surprise me!',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppTheme.colorTextPrimary.withValues(alpha: 0.7),
-                    ),
+                ),
+                Text(
+                  'Surprise me!',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.colorTextPrimary.withValues(alpha: 0.7),
                   ),
-                ],
-              ),
-              const Spacer(),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: AppTheme.colorTextPrimary.withValues(alpha: 0.6),
-                size: 22,
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+            const Spacer(),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: AppTheme.colorTextPrimary.withValues(alpha: 0.6),
+              size: 22,
+            ),
+          ],
         ),
       ),
     );

@@ -4,7 +4,6 @@ class SessionState {
   final Difficulty? difficulty;
   final String? categoryId;
   final int currentIndex;
-  final Duration elapsed;
   final bool isComplete;
   /// IDs of cards the user marked as "not good" (swiped left).
   /// After the main deck finishes, these are replayed until the set is empty.
@@ -24,7 +23,6 @@ class SessionState {
     this.difficulty,
     this.categoryId,
     this.currentIndex = 0,
-    this.elapsed = Duration.zero,
     this.isComplete = false,
     this.badCardIds = const {},
     this.goodCardIds = const {},
@@ -40,7 +38,6 @@ class SessionState {
     Difficulty? difficulty,
     String? categoryId,
     int? currentIndex,
-    Duration? elapsed,
     bool? isComplete,
     Set<String>? badCardIds,
     Set<String>? goodCardIds,
@@ -52,7 +49,6 @@ class SessionState {
       difficulty: difficulty ?? this.difficulty,
       categoryId: categoryId ?? this.categoryId,
       currentIndex: currentIndex ?? this.currentIndex,
-      elapsed: elapsed ?? this.elapsed,
       isComplete: isComplete ?? this.isComplete,
       badCardIds: badCardIds ?? this.badCardIds,
       goodCardIds: goodCardIds ?? this.goodCardIds,
